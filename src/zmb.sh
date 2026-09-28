@@ -504,8 +504,6 @@ _get_realpath_working_folders() {
   AOSP_CLANG_DIR="${DIR}/toolchains/$AOSP_CLANG_DIR"
   LLVM_ARM64_DIR="${DIR}/toolchains/$LLVM_ARM64_DIR"
   LLVM_ARM_DIR="${DIR}/toolchains/$LLVM_ARM_DIR"
-  LOS_ARM64_DIR="${DIR}/toolchains/$LOS_ARM64_DIR"
-  LOS_ARM_DIR="${DIR}/toolchains/$LOS_ARM_DIR"
   ANYKERNEL_DIR="${DIR}/$ANYKERNEL_DIR"
   BOOT_DIR="${DIR}/out/${CODENAME}/arch/${ARCH}/boot"
 }
@@ -524,7 +522,7 @@ _check_user_settings() {
     _error "$MSG_ERR_CONF_KDIR"; _exit 1
   elif ! [[ $COMPILER =~ ^(default|${PROTON_GCC_NAME}|\
       ${PROTON_CLANG_NAME}|${EVA_GCC_NAME}|${HOST_CLANG_NAME}|\
-      ${LOS_GCC_NAME}|${AOSP_GCC_NAME}|${AOSP_CLANG_NAME}|\
+      ${AOSP_GCC_NAME}|${AOSP_CLANG_NAME}|\
       ${NEUTRON_GCC_NAME}|${NEUTRON_CLANG_NAME})$ ]]; then
     _error "$MSG_ERR_COMPILER"; _exit 1
   fi
@@ -780,18 +778,6 @@ _proton_clang_options() {
   lto_dir="$PROTON_DIR/lib"
 }
 
-_los_gcc_options() {
-  # Usage: _los_gcc_options "realpath"
-  # Returns: $TC_OPTIONS $PATH $TCVER $lto_dir
-  TC_OPTIONS=("${LOS_GCC_OPTIONS[@]}")
-  _check_linker "${1}/$LOS_ARM64_CHECK"
-  export PATH="${LOS_ARM64_DIR}/bin:${LOS_ARM_DIR}/bin:${PATH}"
-  _check_tc_path "$LOS_ARM64_DIR" "$LOS_ARM_DIR"
-  _get_tc_version "$LOS_ARM64_VERSION"
-  TCVER="${tc_version##*/}"
-  lto_dir="$LOS_ARM64_DIR/lib"
-}
-
 _proton_gcc_options() {
   # Usage: _proton_gcc_options "realpath"
   # Returns: $TC_OPTIONS $PATH $TCVER $lto_dir
@@ -871,7 +857,6 @@ _export_path_and_options() {
     "$AOSP_GCC_NAME") _aosp_gcc_options "$tcpath" ;;
     "$AOSP_CLANG_NAME") _aosp_clang_options "$tcpath" ;;
     "$EVA_GCC_NAME") _eva_gcc_options "$tcpath" ;;
-    "$LOS_GCC_NAME") _los_gcc_options "$tcpath" ;;
     "$NEUTRON_GCC_NAME") _neutron_gcc_options "$tcpath" ;;
     "$PROTON_GCC_NAME") _proton_gcc_options "$tcpath" ;;
     "$HOST_CLANG_NAME") _host_clang_options ;;
@@ -1152,7 +1137,6 @@ _ask_for_toolchain() {
     echo -e "${lyellow}→ EVA_GCC_NAME=$EVA_GCC_NAME${nc}" >&2
     echo -e "${lyellow}→ PROTON_CLANG_NAME=$PROTON_CLANG_NAME${nc}" >&2
     echo -e "${lyellow}→ NEUTRON_CLANG_NAME=$NEUTRON_CLANG_NAME${nc}" >&2
-    echo -e "${lyellow}→ LOS_GCC_NAME=$LOS_GCC_NAME${nc}" >&2
     echo -e "${lyellow}→ PROTON_GCC_NAME=$PROTON_GCC_NAME${nc}" >&2
     echo -e "${lyellow}→ NEUTRON_GCC_NAME=$NEUTRON_GCC_NAME${nc}" >&2
     echo -e "${lyellow}→ HOST_CLANG_NAME=$HOST_CLANG_NAME${nc}" >&2
@@ -1162,7 +1146,7 @@ _ask_for_toolchain() {
   if [[ $COMPILER == default ]]; then
     _prompt "$MSG_SELECT_TC" 2
     select COMPILER in "$AOSP_GCC_NAME" "$AOSP_CLANG_NAME" "$EVA_GCC_NAME" \
-        "$PROTON_CLANG_NAME" "$NEUTRON_CLANG_NAME" "$LOS_GCC_NAME" \
+        "$PROTON_CLANG_NAME" "$NEUTRON_CLANG_NAME" \
         "$PROTON_GCC_NAME" "$NEUTRON_GCC_NAME" "$HOST_CLANG_NAME"; do
       [[ $COMPILER ]] && break
       _error "$MSG_ERR_SELECT"
@@ -1434,12 +1418,11 @@ _tc_version_option() {
     [eva]="${EVA_ARM64_VERSION}€${EVA_ARM64_DIR}€$EVA_GCC_NAME"
     [pclang]="${PROTON_VERSION}€${PROTON_DIR}€$PROTON_CLANG_NAME"
     [nclang]="${NEUTRON_VERSION}€${NEUTRON_DIR}€$NEUTRON_CLANG_NAME"
-    [los]="${LOS_ARM64_VERSION}€${LOS_ARM64_DIR}€$LOS_GCC_NAME"
     [pgcc]="${PROTON_GCC_NAME}€notfound€$PROTON_GCC_NAME"
     [ngcc]="${NEUTRON_GCC_NAME}€notfound€$NEUTRON_GCC_NAME"
     [host]="${HOST_CLANG_NAME}€found€$HOST_CLANG_NAME"
   )
-  toolchains_list=(aosp llvm eva pclang nclang los pgcc ngcc host)
+  toolchains_list=(aosp llvm eva pclang nclang pgcc ngcc host)
   for toolchain in "${toolchains_list[@]}"; do
     IFS="€"
     tc="${toolchains_data[$toolchain]}"
@@ -1628,13 +1611,6 @@ _clone_toolchains() {
       _clone_tc "arm64" "$EVA_GCC_URL" "$EVA_ARM64_DIR"
       ;;
   esac
-  case $COMPILER in # lineage-gcc
-    "$LOS_GCC_NAME")
-      _clone_tc "$LOS_ARM_BRANCH" "$LOS_ARM_URL" "$LOS_ARM_DIR"
-      _clone_tc "$LOS_ARM64_BRANCH" "$LOS_ARM64_URL" \
-                "$LOS_ARM64_DIR"
-      ;;
-  esac
 }
 
 _clone_anykernel() {
@@ -1686,13 +1662,11 @@ _full_upgrade() {
     [t2]="${tp}/${NEUTRON_DIR}"
     [t3]="${tp}/${EVA_ARM64_DIR}"
     [t4]="${tp}/${EVA_ARM_DIR}"
-    [t5]="${tp}/${LOS_ARM64_DIR}€${LOS_ARM64_BRANCH}"
-    [t6]="${tp}/${LOS_ARM_DIR}€${LOS_ARM_BRANCH}"
-    [t7]="${tp}/${AOSP_CLANG_DIR}€${AOSP_CLANG_URL}€$AOSP_CLANG_VERSION"
-    [t8]="${tp}/${LLVM_ARM64_DIR}€${LLVM_ARM64_URL}€$LLVM_ARM64_VERSION"
-    [t9]="${tp}/${LLVM_ARM_DIR}€${LLVM_ARM_URL}€$LLVM_ARM_VERSION"
+    [t5]="${tp}/${AOSP_CLANG_DIR}€${AOSP_CLANG_URL}€$AOSP_CLANG_VERSION"
+    [t6]="${tp}/${LLVM_ARM64_DIR}€${LLVM_ARM64_URL}€$LLVM_ARM64_VERSION"
+    [t7]="${tp}/${LLVM_ARM_DIR}€${LLVM_ARM_URL}€$LLVM_ARM_VERSION"
   )
-  up_list=(zmb ak3 t1 t2 t3 t4 t5 t6 t7 t8 t9)
+  up_list=(zmb ak3 t1 t2 t3 t4 t5 t6 t7)
   for repository in "${up_list[@]}"; do
     IFS="€"
     repo="${up_data[$repository]}"
@@ -1713,7 +1687,7 @@ _full_upgrade() {
           _install_eva_tgz "${tp}/${EVA_ARM64_DIR}" "arm64"
           _install_eva_tgz "${tp}/${EVA_ARM_DIR}" "arm" ;;
         t4) ;;
-        t7|t8|t9)
+        t5|t6|t7)
           _get_local_aosp_tag "${repo[0]}" "${repo[2]}"
           _get_latest_aosp_tag "${repo[1]}" "${repo[0]}"
           if [[ $tag != "${latest/clang-}" ]]; then

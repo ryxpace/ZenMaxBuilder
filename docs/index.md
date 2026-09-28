@@ -41,7 +41,7 @@
 <br>
 ## Overview
 
-ZenMaxBuilder (ZMB) is a Linux kernel builder written in Bash and oriented for android devices but as well compatible for other platforms. It can be installed on any compatible Linux system (feel free to Pull Request for win/mac support). By default it uses AOSP-Clang, Eva-GCC, Proton-Clang, Neutron-Clang or Lineage-GCC but you can use any Clang or GCC toolchain you like (with LLVM and binutils included).
+ZenMaxBuilder (ZMB) is a Linux kernel builder written in Bash and oriented for android devices but as well compatible for other platforms. It can be installed on any compatible Linux system (feel free to Pull Request for win/mac support). By default it uses AOSP-Clang, Eva-GCC, Proton-Clang or Neutron-Clang but you can use any Clang or GCC toolchain you like (with LLVM and binutils included).
 
 Find all your compilations and working folders in one place, update and maintain your kernels faster. Full logs with the possibility to restart the build after error. Automatic creation of a flashable signed ZIP for android devices (with AK3 and AOSP Keys). Real time status feedback with build sending on any group or Telegram channel. And more. The perfect tool to compile on the fly and keep fresh and clean kernel paths.
 
@@ -143,7 +143,6 @@ In case you need others or have already compiled/downloaded some, just move them
 - [Eva-GCC](https://github.com/mvaisakh/gcc-build) `Bleeding Edge GCC Prebuilts by mvaisakh`
 - [Neutron-Clang](https://gitlab.com/dakkshesh07/neutron-clang) `Bleeding Edge LLVM Prebuilts by dakkshesh07`
 - [Proton-Clang](https://github.com/kdrag0n/proton-clang) `Android Clang/LLVM Prebuilts by kdrag0n`
-- [Lineage-GCC](https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9) `Android GCC Prebuilts by LineageOS`
 - Proton-GCC `Proton-Clang vs Eva-GCC`
 - Neutron-GCC `Neutron-Clang vs Eva-GCC`
 - Host-Clang `system host Clang/LLVM`
@@ -177,10 +176,6 @@ The only change made is the addition of the selected toolchain compiler in the m
     # Eva-GCC
     CROSS_COMPILE ?= aarch64-elf-
     CC             = aarch64-elf-gcc
-
-    # Lineage-GCC
-    CROSS_COMPILE ?= aarch64-linux-android-
-    CC             = aarch64-linux-android-gcc
 
 <br>
 ## Common warnings and errors
@@ -252,7 +247,6 @@ If you want to contribute to ZenMaxBuilder project and make it better, your help
 - Proton-Clang: [@kdrag0n](https://github.com/kdrag0n)
 - Neutron-Clang: [@dakkshesh07](https://gitlab.com/dakkshesh07)
 - Eva-GCC: [@mvaisakh](https://github.com/mvaisakh)
-- Lineage-GCC: [@LineageOS](https://github.com/LineageOS)
 - AnyKernel3: [@osm0sis](https://github.com/osm0sis)
 - ZipSigner: [@osm0sis](https://github.com/osm0sis) [@topjohnwu](https://github.com/topjohnwu)
 - Patches: [@Kali-Linux](https://gitlab.com/kalilinux) [@cyberknight777](https://github.com/cyberknight777)
